@@ -268,6 +268,10 @@ function resultBlock(q,correct){
 function refBlock(q){
   let h='<div class="reveal"><span class="t">参考答案</span>';
   if(typeof q.answer==='string')h+='<div class="refans">'+esc(q.answer)+'</div>';
+  else if(q.type==='code'&&q.answer){
+    h+='<pre>'+esc(q.answer.code)+'</pre>';
+    if(q.answer.explanation)h+='<div class="refans">'+esc(q.answer.explanation)+'</div>';
+  }
   if(q.explanation)h+='<br><span class="t" style="margin-top:6px">'+(q.type==='short'?'评分要点':'解析')+'</span>'+esc(q.explanation);
   return h+'</div>';
 }
