@@ -237,7 +237,7 @@ function pool(){
   if(chapter!=='all'&&mode!=='wrong'&&mode!=='starred') list=list.filter(q=>String(q.chapter)===String(chapter));
   return list;
 }
-function typeName(t){return t==='single'?'单项选择':t==='fill'?'填空':t==='short'?'简答':t;}
+function typeName(t){return t==='single'?'单项选择':t==='fill'?'填空':t==='short'?'简答':t==='multi'?'多选（自评）':t==='code'?'代码':t;}
 
 /* ===== Chips ===== */
 function renderChips(){
@@ -303,7 +303,10 @@ function renderStage(){
     html+='</div>';
     if(!rec) html+='<div class="hint">回车即时判分 · Enter to check</div>'; else html+=resultBlock(q,rec.correct);
     html+='<div id="ansReveal"></div>'+navRow(!!rec, q.type, list);
-  }else{ /* short */
+  }else{ /* self-assessed questions */
+    if(q.type==='multi'){
+      html+='<div class="refans">'+esc(q.options.map((_,i)=>optionLine(q,i)).join('\n'))+'</div>';
+    }
     const val=rec&&rec.text?esc(rec.text):'';
     html+='<textarea class="field" id="shortInput" placeholder="写下你的作答要点…">'+val+'</textarea>';
     html+='<div id="shortReveal">'+(rec?shortRefBlock(q)+selfScoreRow(rec):'')+'</div>'+navRow(false, q.type, list, true);
@@ -320,8 +323,16 @@ function resultBlock(q,correct){
   if(q.explanation) h+='<br><span class="lab" style="margin-top:6px">解析</span>'+esc(q.explanation);
   return h+'</div>';
 }
+function optionLine(q,i){
+  return (i<26?String.fromCharCode(65+i):String(i+1))+'. '+q.options[i];
+}
 function shortRefBlock(q){
-  return '<div class="reveal info"><span class="lab">参考答案</span><div class="refans">'+esc(q.answer)+'</div>'+
+  let answer=q.answer;
+  if(q.type==='multi') answer=q.answer.map(i=>optionLine(q,i)).join('\n');
+  if(q.type==='code') answer=q.answer.code;
+  const note=q.type==='code' && q.answer.explanation;
+  return '<div class="reveal info"><span class="lab">参考答案</span><div class="refans">'+esc(answer)+'</div>'+
+    (note && note!==q.explanation?'<br><span class="lab">代码说明</span><div class="refans">'+esc(note)+'</div>':'')+
     (q.explanation?'<br><span class="lab" style="margin-top:8px">评分要点</span>'+esc(q.explanation):'')+'</div>';
 }
 function selfScoreRow(rec){const a=rec&&rec.correct===true,b=rec&&rec.correct===false;
